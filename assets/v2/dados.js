@@ -9,6 +9,8 @@
    codigos = todas as bitolas com EAN, inclusive as que nunca entraram no catálogo (seção "Códigos EAN e SKU").
    ===================================================================== */
 window.FX_CAT = {
+ // Fora de estoque por decisão do Ede: vale por cima do Painel do atacado (some do catálogo e dos painéis; no painel do Ede aparece como "sem estoque").
+ foraDeEstoque: ["MN060MMN40300M", "AM020MM8X150M", "AM020MM8X300M", "AM020MM8X600M", "AM020MM8X1200M"],
  itens: [
   {"l": "Amazônica X4", "m": "150m", "b": "0.12", "sku": "AM012MM4X150M", "skuCat": "AM012MM4X150M", "ean": "7898974951045", "lb": "10", "fc": 30, "fv": 57, "oc": 37.6, "ov": 57.77},
   {"l": "Amazônica X4", "m": "150m", "b": "0.16", "sku": "AM016MM4X150M", "skuCat": "AM016MM4X150M", "ean": "7898974951120", "lb": "15", "fc": 30, "fv": 57, "oc": 37.6, "ov": 57.77},
