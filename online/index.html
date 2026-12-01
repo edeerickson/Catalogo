@@ -28,11 +28,11 @@
   <link rel="icon" href="../favicon.ico?v=1" sizes="any" />
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1" />
 <script src="../fx-disponibilidade.js?v=2"></script>
-<script src="../assets/v2/dados-online.js?v=0f32d1c70a"></script>
+<script src="../assets/v2/dados-online.js?v=d1529c10a6"></script>
 <script src="../fx-disponibilidade.js?v=2"></script>
-<script src="../assets/v2/dados-online.js?v=0f32d1c70a"></script>
+<script src="../assets/v2/dados-online.js?v=d1529c10a6"></script>
 <script src="../fx-disponibilidade.js?v=2"></script>
-<script src="../assets/v2/dados-online.js?v=0f32d1c70a"></script>
+<script src="../assets/v2/dados-online.js?v=d1529c10a6"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@500;700;800;900&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -292,6 +292,17 @@ tr.off td{color:var(--mut)}
 .mvleg{margin:0;padding:8px 12px 10px;font-size:12px;color:var(--mut);border-top:1px solid var(--line)}
 .mvleg b{color:var(--ink)}
 
+/* ficha técnica (mm, lb, kg) */
+details.ficha{border-top:1px solid var(--line)}
+details.ficha summary{cursor:pointer;list-style:none;padding:12px 14px;font:700 13px/1 "Roboto Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center}
+details.ficha summary::-webkit-details-marker{display:none}
+details.ficha summary::after{content:"+";font-size:19px;color:var(--coral)}
+details.ficha[open] summary::after{content:"–"}
+table.ft{width:100%;border-collapse:collapse;font-size:13.5px}
+.ft th{background:var(--chip);color:var(--ink);text-align:center;padding:7px 9px;font-size:10.5px;letter-spacing:.4px}
+.ft td{padding:7px 9px;border-top:1px solid var(--line);text-align:center}
+.ft td:first-child{font:800 15px/1.1 "Roboto Condensed",Arial,sans-serif}
+
 /* busca: resultados */
 #res .blk{margin-bottom:10px}
 .empty{color:var(--mut);padding:20px 4px}
@@ -422,7 +433,7 @@ function maisV(l,m,b){if(/ X[48]$/.test(l))return m==='150m'&&MV_MULTI.includes(
 function grupos(line,porBitola){
   const g=new Map();
   doCanal(line).forEach(i=>{const p=preco(i);const k=porBitola?i.b:[i.m,p.c,p.v].join('|');
-    if(!g.has(k))g.set(k,{l:line,m:i.m,bits:[],lb:i.lb,p});g.get(k).bits.push(i.b)});
+    if(!g.has(k))g.set(k,{l:line,m:i.m,bits:[],lb:i.lb,kg:kgDe(i),p});g.get(k).bits.push(i.b)});
   return [...g.values()];
 }
 function head(first){
@@ -433,7 +444,7 @@ function head(first){
 function linhaTab(g,mono,sub){
   const p=g.p, pct=Math.round(p.lu/p.c*100), n=4;
   const tag='';
-  const first=mono?`<b${g.l&&MV_MONO[g.l]&&!maisV(g.l,g.m,g.bits[0])?' class="nm"':''}>${bit(g.bits[0])}${tag}</b>${g.lb?`<span>${g.lb} lb</span>`:''}`:`<b>${g.m}${tag}</b>`;
+  const first=mono?`<b${g.l&&MV_MONO[g.l]&&!maisV(g.l,g.m,g.bits[0])?' class="nm"':''}>${bit(g.bits[0])}${tag}</b>${g.lb||g.kg?`<span>${g.lb?g.lb+' lb':''}${g.lb&&g.kg?' · ':''}${g.kg?g.kg+' kg':''}</span>`:''}`:`<b>${g.m}${tag}</b>`;
   if(sub===undefined&&!mono&&g.bits.length) sub=g.bits.map(b=>g.l&&maisV(g.l,g.m,b)?`<span class="mv">${bit(b)}</span>`:bit(b)).join(' · ');
   const sr=sub?`<tr class="sub"><td colspan="${n}">${sub}</td></tr>`:'';
   if(p.conf) return `<tr class="${sub?'hs':''}"><td class="m">${first}</td><td class="r c">${brl(p.c)}</td><td class="rv" colspan="${n-2}"><b>Em revisão</b> · confirme os valores com seu vendedor</td></tr>${sr}`;
@@ -447,12 +458,19 @@ function codigos(line){
   return `<details class="cods"><summary>Códigos para cadastro · SKU e EAN</summary><div class="tw"><table class="cd"><thead><tr><th>Metr.</th><th>Bitola</th><th>lb</th><th>SKU</th><th>EAN</th></tr></thead><tbody>${
     its.map(i=>`<tr><td>${i.m}</td><td>${bit(i.b)}</td><td>${i.lb||'—'}</td><td class="mono">${esc(i.sku||'—')}</td><td class="mono">${esc(i.ean||'—')}</td></tr>`).join('')}</tbody></table></div></details>`;
 }
+// resistência: multi pela tabela técnica de fábrica; mono convertida das libras (1 lb = 0,4536 kg)
+const KG_MULTI={'4X':{'0.12':'4,5','0.16':'7,5','0.20':'9,0','0.24':'11,5','0.28':'13,5','0.32':'18,0','0.37':'22,5','0.40':'27,0','0.48':'36,0','0.55':'45,0'},'8X':{'0.12':'7,0','0.16':'9,0','0.20':'11,5','0.24':'13,5','0.28':'18,0','0.32':'22,5','0.37':'27,0','0.40':'31,7','0.48':'40,8','0.55':'54,5','0.80':'90,7','1.20':'136,0'},'16X':{'0.20':'13,5','0.24':'18,0','0.28':'22,5','0.32':'27,0','0.37':'31,7','0.40':'40,8'}};
+function kgDe(i){const c={'X4':'4X','X8':'8X','X16':'16X'}[i.l.split(' ').pop()];if(c)return (KG_MULTI[c]||{})[i.b]||null;const lb=parseFloat(String(i.lb||'').replace(',','.'));return lb?(lb*0.45359).toFixed(1).replace('.',','):null}
+function fichaTecnica(line){const its=doCanal(line),vis=new Map();its.forEach(i=>{if(!vis.has(i.b))vis.set(i.b,i)});
+  const rows=[...vis.values()].sort((a,b)=>parseFloat(a.b)-parseFloat(b.b));if(!rows.length)return '';
+  return `<details class="ficha" open><summary>Ficha técnica · mm, lb e kg</summary><div class="tw"><table class="ft"><thead><tr><th>Bitola (mm)</th><th>Resistência (lb)</th><th>Resistência (kg)</th></tr></thead><tbody>${rows.map(i=>`<tr><td>${bit(i.b)}</td><td>${i.lb||'—'}</td><td>${kgDe(i)||'—'}</td></tr>`).join('')}</tbody></table></div></details>`}
 function bloco(line,cod,titulo,desc,img,mono,cor){
   const gs=grupos(line,mono); if(!gs.length) return '';
   return `<article class="blk${mono?' mb':''}" ${cor?`style="--mc:${cor}"`:''} id="l-${line.replace(/\W+/g,'')}">
     <div class="bh"><div class="pi"><img src="${IMG[img]}" alt="Embalagem ${esc(titulo)}"></div><div>${cod?`<span class="cod">${cod}</span>`:''}<h3>${esc(titulo)}</h3><p>${esc(desc)}</p></div></div>
     <div class="tw"><table class="t"><thead>${head(mono?'Bitola (mm)':'Metragem')}</thead><tbody>${gs.map(g=>linhaTab(g,mono)).join('')}</tbody></table></div>
     ${gs.some(g=>g.bits.some(b=>maisV(line,g.m,b)))?'<p class="mvleg"><b>Em negrito:</b> as bitolas mais vendidas.</p>':''}
+    ${mono?'':fichaTecnica(line)}
     ${codigos(line)}</article>`;
 }
 function notas(lines){
@@ -522,7 +540,7 @@ function busca(){
   todo.classList.add('hidden');res.classList.remove('hidden');
   if(!hits.length){res.innerHTML=`<p class="empty">Nada encontrado para “${esc(document.getElementById('q').value)}”.</p>`;return}
   res.innerHTML=`<div class="sh"><span class="kick">Busca</span><h2>${hits.length} ${hits.length==1?'resultado':'resultados'}</h2></div>`+
-    `<div class="blk"><div class="tw"><table class="t"><thead>${head('Item')}</thead><tbody>${hits.slice(0,80).map(i=>linhaTab({m:`${nomeLinha(i.l)} · ${bit(i.b)}`,bits:[i.b],p:preco(i)},false,`${i.m}${i.lb?' · '+i.lb+' lb':''} · SKU <span class="mono">${esc(i.sku||'—')}</span> · EAN <span class="mono">${esc(i.ean||'—')}</span>`)).join('')}</tbody></table></div></div>`;
+    `<div class="blk"><div class="tw"><table class="t"><thead>${head('Item')}</thead><tbody>${hits.slice(0,80).map(i=>linhaTab({m:`${nomeLinha(i.l)} · ${bit(i.b)}`,bits:[i.b],p:preco(i)},false,`${i.m}${i.lb?' · '+i.lb+' lb':''}${kgDe(i)?' · '+kgDe(i)+' kg':''} · SKU <span class="mono">${esc(i.sku||'—')}</span> · EAN <span class="mono">${esc(i.ean||'—')}</span>`)).join('')}</tbody></table></div></div>`;
 }
 document.getElementById('q').addEventListener('input',busca);
 function escolher(c){
