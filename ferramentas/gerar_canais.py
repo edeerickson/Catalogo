@@ -16,3 +16,27 @@ for canal,(c,v) in {'fisica':('fc','fv'),'online':('oc','ov')}.items():
         f'/* GERADO por ferramentas/gerar_canais.py a partir de dados.js. Não editar à mão. Só preços da loja {"física" if canal=="fisica" else "online"}. */\n'
         'window.FX_CAT = '+json.dumps(out,ensure_ascii=False)+';\n')
     print(canal,len(itens),'itens')
+
+# ---------- páginas do catálogo travadas por canal: /fisica/ e /online/ ----------
+import hashlib,re
+ver=lambda f: hashlib.sha1(open(f'{R}/assets/v2/{f}','rb').read()).hexdigest()[:10]
+base=open(f'{R}/index.html',encoding='utf-8').read()
+base=re.sub(r'assets/v2/dados\.js\?v=[0-9a-z]+',f'assets/v2/dados.js?v={ver("dados.js")}',base)
+for f in ('index.html','404.html'): open(f'{R}/{f}','w',encoding='utf-8').write(base)
+for canal,c,nome in (('fisica','f','Loja física'),('online','o','Loja online')):
+    h=base
+    rep=[('"assets/v2/','"../assets/v2/'),('src="fx-disponibilidade.js','src="../fx-disponibilidade.js'),
+         ('href="favicon.ico','href="../favicon.ico'),('href="favicon-32.png','href="../favicon-32.png'),('href="apple-touch-icon.png','href="../apple-touch-icon.png'),
+         ('<button type="button" id="trocar">Trocar canal</button>',''),
+         ("document.getElementById('trocar').addEventListener('click',perguntar);",''),
+         ("try{history.replaceState(null,'','#'+(c==='f'?'fisica':'online'))}catch(e){}",''),
+         ("const h0=location.hash.slice(1); if(h0==='fisica')escolher('f'); else if(h0==='online')escolher('o'); else perguntar();",f"escolher('{c}');"),
+         ("addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='fisica'&&C!=='f')escolher('f');else if(h==='online'&&C!=='o')escolher('o')});",'')]
+    for a,z in rep:
+        assert a in h,(canal,a); h=h.replace(a,z)
+    h=re.sub(r'\.\./assets/v2/dados\.js\?v=[0-9a-z]+',f'../assets/v2/dados-{canal}.js?v={ver(f"dados-{canal}.js")}',h)
+    h=h.replace('href="https://edeerickson.github.io/Catalogo/"',f'href="https://edeerickson.github.io/Catalogo/{canal}/"')
+    h=re.sub(r'(property="og:url" content=")https://edeerickson\.github\.io/Catalogo/(")',rf'\1https://edeerickson.github.io/Catalogo/{canal}/\2',h)
+    h=h.replace('<title>FISHERMANS — Catálogo Interativo para Lojistas</title>',f'<title>FISHERMANS — Catálogo Interativo para Lojistas · {nome}</title>')
+    os.makedirs(f'{R}/{canal}',exist_ok=True); open(f'{R}/{canal}/index.html','w',encoding='utf-8').write(h)
+    print('página',canal,'ok')
