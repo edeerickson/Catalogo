@@ -337,7 +337,7 @@ table.ft{width:100%;border-collapse:collapse;font-size:13.5px}
     <span class="kick">Linhas de pesca Fishermans</span>
     <h1>Catálogo<br>de revenda</h1>
     <p id="heroP"></p>
-    <div class="cond"><div><small>Pedido mínimo</small><b>R$ 2.500</b></div><div><small>Pagamento</small><b>Pix ou 3x sem juros</b></div><div><small>Produção</small><b>10 dias úteis</b></div></div>
+    <div class="cond"><div><small>Pedido mínimo</small><b>R$ 2.500</b></div><div><small>Pagamento</small><b>Pix ou 3x sem juros</b></div><div><small>Produção</small><b>25 dias úteis</b></div></div>
   </div>
 </section>
 
@@ -348,7 +348,7 @@ table.ft{width:100%;border-collapse:collapse;font-size:13.5px}
     <div class="num"><b>+10<small>MI</small></b><span>Acessos nas redes</span><p>Somando todas as nossas redes. Seu cliente chega conhecendo.</p></div>
     <div class="num star"><b>4,8★</b><span>14.873 avaliações</span><p>Nota média dada por quem comprou e pescou.</p></div>
     <div class="num"><b>+150<small>MIL</small></b><span>Pescadores</span><p>Já usam Fishermans no rio e no mar.</p></div>
-    <div class="num"><b>10<small>DIAS</small></b><span>Produção nacional</span><p>Do pedido à expedição, em dias úteis.</p></div>
+    <div class="num"><b>25<small>DIAS</small></b><span>Produção nacional</span><p>Do pedido à expedição, em dias úteis.</p></div>
   </div>
   <div class="blocos">
     <div class="prot site" id="blkSite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -515,7 +515,7 @@ function render(){
   const bone=bn.length?`<article class="blk"><div class="ai"><img src="${IMG.bone}" alt="Boné de Pesca Trucker Fishermans"></div><div class="bh"><div><span class="cod">Trucker · ajustável</span><h3>Boné Fishermans</h3><p>Leve, resistente e ventilado, com aba curva e proteção solar. Para a pescaria e o dia a dia.</p></div></div>
     <div class="tw"><table class="t"><thead>${head('Quantidade')}</thead><tbody>${bn.map(i=>linhaTab({m:'Unidade',bits:[],p:preco(i)},false,'')).join('')}</tbody></table></div></article>`:'';
   document.getElementById('agrid').innerHTML=copo+(alicateOk()?ali:'')+bone;
-  document.getElementById('p4').textContent=C==='f'?'Produção e expedição em 10 dias úteis, direto para a sua loja.':'Produção e expedição em 10 dias úteis. Cadastre os anúncios com os códigos SKU e EAN de cada linha.';
+  document.getElementById('p4').textContent=C==='f'?'Produção e expedição em 25 dias úteis, direto para a sua loja.':'Produção e expedição em 25 dias úteis. Cadastre os anúncios com os códigos SKU e EAN de cada linha.';
   document.getElementById('polH').textContent=C==='f'?'Venda mínima':'Anúncio mínimo';
   document.getElementById('polP').textContent=C==='f'?'Os valores de venda mínima protegem a sua margem e a de toda a rede de lojistas. Não venda abaixo deles.':'O anúncio não pode ficar abaixo do anúncio mínimo de cada item. Isso protege a sua margem e a de toda a rede de lojistas. O termo de compromisso é enviado pelo seu vendedor.';
   codigosTodos();
